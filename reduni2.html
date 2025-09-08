@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>redUni2 - Tablero Académico</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+/* Estilos Globales y variables */
+:root {
+--primary: #0f4db3;
+--primary-light: #2a75d2;
+--bg: #e6f0ff;
+--card-bg: #ffffff;
+--radius: 14px;
+--shadow: rgba(0, 0, 0, 0.12);
+--spacing: 20px; /* Nueva variable para el espaciado */
+
+/* --- Nuevas variables de la Barra Superior --- */
+--primary-color: #003366; /* Azul Oscuro UDEP */
+--secondary-color: #5d78ff; /* Azul Claro/Morado para acentos */
+--accent-color: #ffc107; /* Amarillo para resaltar */
+--success-color: #28a745; /* Verde para acciones positivas */
+--danger-color: #dc3545; /* Rojo para advertencias/eliminar */
+--warning-color: #ffc107; /* Amarillo para advertencias */
+--text-dark: #2c3e50;
+--text-light: #ecf0e1;
+--bg-light: #f4f7f6;
+--bg-dark-gradient: linear-gradient(135deg, #0a1128 0%, #153b66 100%);
+--card-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+--button-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+/* Colores del pie de página */
+--footer-bg: var(--primary-color);
+--footer-text-color: #ffffff;
+--footer-link-color: var(--accent-color);
+--footer-divider-color: #2a75d2;
+}
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+font-family: 'Inter', sans-serif;
+}
+body {
+background: var(--bg);
+color: #0f2a66;
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+}
+
+/* --- Estilos de la Barra Superior --- */
+.header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 1.2rem 2.5rem;
+background: linear-gradient(90deg, var(--primary-color) 0%, #1e4a81 100%);
+color: var(--text-light);
+box-shadow: var(--card-shadow);
+border-bottom-left-radius: 15px;
+border-bottom-right-radius: 15px;
+position: sticky;
+top: 0;
+z-index: 50;
+}
+.header-left {
+display: flex;
+align-items: center;
+}
+.profile-pic {
+width: 50px;
+height: 50px;
+border-radius: 50%;
+margin-right: 1.2rem;
+border: 3px solid var(--accent-color);
+object-fit: cover;
+}
+.user-info {
+display: flex;
+flex-direction: column;
+}
+.user-info span:first-child {
+font-weight: 700;
+font-size: 1.1em;
+color: white;
+}
+.user-info span:last-child {
+font-size: 0.85em;
+color: #d0d7e3;
+margin-top: 3px;
+}
+.header-right {
+display: flex;
+gap: 1rem;
+}
+.button {
+padding: 0.8rem 1.8rem;
+border-radius: 30px;
+border: none;
+cursor: pointer;
+font-weight: 600;
+text-decoration: none;
+transition: all 0.3s ease;
+text-align: center;
+box-shadow: var(--button-shadow);
+font-size: 0.95em;
+display: flex;
+align-items: center;
+gap: 0.5rem;
+}
+.button:hover {
+transform: translateY(-3px) scale(1.02);
+box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+.admin-button {
+background: linear-gradient(45deg, #6c757d 0%, #495057 100%);
+color: white;
+}
+.admin-button:hover {
+background: linear-gradient(45deg, #5a6268 0%, #3e444a 100%);
+}
+.back-button {
+background: linear-gradient(45deg, #42a5f5 0%, #1976d2 100%);
+color: white;
+}
+.back-button:hover {
+background: linear-gradient(45deg, #1976d2 0%, #1565c0 100%);
+}
+.logout-button {
+background: linear-gradient(45deg, var(--danger-color) 0%, #b32d3a 100%);
+color: white;
+}
+.logout-button:hover {
+background: linear-gradient(45deg, #b32d3a 0%, #9a202c 100%);
+}
+.hidden {
+display: none !important;
+}
+
+/* Contenedor Principal - MODIFICADO PARA QUE EL FOOTER SEA VISIBLE */
+.dashboard-container {
+width: 100%;
+margin: 20px auto;
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 0 var(--spacing);
+/* Se quitó flex-grow: 1 para que no ocupe todo el espacio */
+}
+.search-bar {
+width: 100%;
+padding: 20px 0;
+display: flex;
+justify-content: center;
+}
+.search-bar input {
+width: 60%;
+max-width: 500px;
+padding: 12px 18px;
+border-radius: 25px;
+border: 1px solid #c3d1f0;
+font-size: 16px;
+box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+.content {
+width: 100%;
+padding: 20px 0;
+}
+.grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr); /* Se cambia a 3 columnas fijas */
+gap: var(--spacing); /* Espaciado consistente */
+}
+/* Tarjetas de Módulos */
+.card {
+background: var(--card-bg);
+border-radius: var(--radius);
+overflow: hidden;
+box-shadow: 0 6px 18px var(--shadow);
+transition: all 0.3s;
+text-align: center;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+height: 100%;
+}
+.card:hover {
+transform: translateY(-5px);
+box-shadow: 0 12px 28px var(--shadow);
+}
+.card-image {
+width: 100%;
+height: 180px; /* ¡Ajuste la altura de la imagen aquí! */
+object-fit: cover; /* Asegura que la imagen no se estire y cubra el espacio */
+border-bottom: 1px solid #f0f0f0;
+}
+.card-content {
+padding: 15px;
+display: flex;
+flex-direction: column;
+align-items: center;
+text-align: center;
+}
+.card-content h4 {
+margin-bottom: 8px;
+font-size: 16px;
+}
+.card-content p {
+font-size: 13px;
+color: #555;
+}
+/* Modificaciones para el botón */
+.card-btn-container {
+padding: 15px;
+padding-top: 0;
+display: flex;
+justify-content: center; /* Centra el botón horizontalmente */
+}
+.card-btn {
+background: var(--primary);
+color: #fff;
+border: none;
+padding: 12px 24px; /* Aumenta el padding para un botón más grande */
+border-radius: 6px;
+cursor: pointer;
+font-weight: 600;
+width: auto; /* Permite que el ancho se ajuste al contenido */
+text-decoration: none;
+display: inline-block;
+transition: background-color 0.3s ease;
+font-size: 16px; /* Aumenta el tamaño de la fuente */
+}
+.card-btn:hover {
+background: var(--primary-light);
+}
+/* Chatbot */
+.chat-avatar {
+position: fixed;
+bottom: 18px;
+right: 18px;
+width: 60px;
+height: 60px;
+border-radius: 50%;
+background: var(--primary);
+display: flex;
+align-items: center;
+justify-content: center;
+color: #fff;
+font-weight: 700;
+cursor: pointer;
+box-shadow: 0 6px 18px var(--shadow);
+z-index: 100;
+transition: transform 0.3s ease;
+}
+.chat-avatar:hover {
+transform: scale(1.1);
+}
+.chat-avatar img {
+width: 40px;
+height: 40px;
+}
+.chat-panel {
+position: fixed;
+bottom: 90px;
+right: 18px;
+width: 360px;
+max-height: 80vh;
+background: #0f2a66;
+border-radius: var(--radius);
+display: flex;
+flex-direction: column;
+overflow: hidden;
+box-shadow: 0 12px 28px var(--shadow);
+z-index: 101;
+display: none;
+}
+.chat-header {
+background: var(--primary-light);
+padding: 12px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+color: #fff;
+}
+.chat-header .title {
+font-weight: 700;
+}
+.chat-header button {
+background: transparent;
+border: none;
+color: #fff;
+font-size: 18px;
+cursor: pointer;
+}
+.chat-body {
+flex: 1;
+padding: 12px;
+overflow-y: auto;
+background: #071d4a;
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+.msg {
+max-width: 75%;
+padding: 10px 12px;
+border-radius: 12px;
+line-height: 1.3;
+}
+.msg.user {
+align-self: flex-end;
+background: var(--primary-light);
+color: #fff;
+}
+.msg.bot {
+align-self: flex-start;
+background: #123a8d;
+color: #fff;
+}
+.chat-footer {
+display: flex;
+padding: 10px;
+border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+.chat-footer input {
+flex: 1;
+padding: 8px;
+border-radius: 10px;
+border: none;
+}
+.chat-footer button {
+padding: 8px 12px;
+border-radius: 10px;
+border: none;
+background: var(--primary);
+color: #fff;
+cursor: pointer;
+}
+/* Estilos para los botones de los módulos en el chat */
+.chat-module-buttons {
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+margin-top: 10px;
+}
+.chat-module-buttons button {
+background: #1e407d;
+color: #fff;
+border: none;
+padding: 8px 12px;
+border-radius: 8px;
+font-size: 12px;
+cursor: pointer;
+white-space: nowrap;
+}
+.toast {
+position: fixed;
+left: 50%;
+transform: translateX(-50%);
+bottom: 28px;
+background: rgba(15, 77, 179, 0.95);
+color: #fff;
+padding: 10px 16px;
+border-radius: 10px;
+z-index: 999;
+opacity: 0;
+transition: opacity 0.3s;
+}
+.toast.show {
+opacity: 1;
+}
+
+/* Estilos para el panel de administración principal */
+.admin-modal-overlay {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background-color: rgba(0, 0, 0, 0.7);
+display: none;
+justify-content: center;
+align-items: center;
+z-index: 102;
+}
+.admin-modal-content {
+background-color: var(--card-bg);
+padding: 25px;
+border-radius: var(--radius);
+box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+width: 95%;
+max-width: 800px;
+height: 90%; /* Ajuste para evitar que se estire */
+min-height: 90%;
+display: flex;
+flex-direction: column;
+}
+.admin-modal-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+border-bottom: 1px solid #e0e0e0;
+padding-bottom: 15px;
+margin-bottom: 15px;
+}
+.admin-modal-header h3 {
+margin: 0;
+font-size: 1.5rem;
+}
+.close-admin-modal {
+background: transparent;
+border: none;
+font-size: 2rem;
+cursor: pointer;
+line-height: 1;
+color: #6b7280;
+}
+.admin-panel-tabs {
+display: flex;
+gap: 10px;
+margin-bottom: 15px;
+}
+.admin-tab-btn {
+padding: 10px 15px;
+background: #f0f0f0;
+border: none;
+border-radius: 8px;
+cursor: pointer;
+font-weight: 600;
+color: #555;
+}
+.admin-tab-btn.active {
+background: var(--primary);
+color: #fff;
+}
+.admin-tab-content {
+flex-grow: 1;
+overflow-y: hidden;
+padding-right: 10px;
+display: flex;
+flex-direction: column;
+}
+.report-section {
+display: flex;
+flex-direction: column;
+gap: 15px;
+}
+.report-controls {
+display: flex;
+flex-wrap: wrap;
+gap: 10px;
+align-items: flex-end;
+}
+.report-controls label {
+font-size: 0.9rem;
+color: #555;
+display: block;
+margin-bottom: 5px;
+}
+.report-controls select,
+.report-controls input[type="text"] {
+padding: 8px;
+border-radius: 8px;
+border: 1px solid #ccc;
+font-size: 1rem;
+}
+.report-controls button {
+padding: 10px 15px;
+border: none;
+border-radius: 8px;
+cursor: pointer;
+font-weight: 600;
+white-space: nowrap;
+}
+#loadDataBtn {
+background: var(--primary);
+color: #fff;
+}
+.export-btn {
+background: #16a34a;
+color: #fff;
+}
+.table-scroll-container {
+flex-grow: 1;
+overflow: auto;
+margin-top: 15px;
+max-height: 500px;
+}
+#reportTableContainer table {
+width: 100%;
+min-width: 600px;
+border-collapse: collapse;
+}
+#reportTableContainer th,
+#reportTableContainer td {
+border: 1px solid #ddd;
+padding: 10px;
+text-align: left;
+font-size: 0.9rem;
+}
+#reportTableContainer th {
+background-color: #f4f4f4;
+font-weight: 600;
+}
+.delete-section h4 {
+margin-bottom: 10px;
+}
+.user-delete-list {
+display: flex;
+flex-direction: column;
+gap: 10px;
+flex-grow: 1;
+overflow-y: auto;
+max-height: 400px;
+}
+.user-delete-item {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 10px;
+background: #f8f8f8;
+border-radius: 8px;
+}
+.user-delete-item span {
+font-weight: 600;
+}
+.delete-btn {
+background: #dc2626;
+color: #fff;
+padding: 8px 12px;
+border-radius: 8px;
+border: none;
+cursor: pointer;
+}
+.delete-all-section {
+margin-top: 30px;
+padding-top: 20px;
+border-top: 1px solid #e0e0e0;
+}
+.delete-all-section p {
+margin-bottom: 10px;
+}
+.delete-all-section input {
+margin-right: 10px;
+}
+
+/* --- Estilos para el nuevo modal de resumen --- */
+.summary-modal-overlay {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background-color: rgba(0, 0, 0, 0.7);
+display: none;
+justify-content: center;
+align-items: center;
+z-index: 103; /* Mayor que el modal principal */
+}
+.summary-modal-content {
+background-color: var(--card-bg);
+padding: 25px;
+border-radius: var(--radius);
+box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+width: 95%;
+max-width: 900px;
+height: 90%; /* Ajuste para evitar que se estire */
+min-height: 90%;
+display: flex;
+flex-direction: column;
+}
+.summary-modal-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+border-bottom: 1px solid #e0e0e0;
+padding-bottom: 15px;
+margin-bottom: 15px;
+}
+.summary-modal-header h3 {
+margin: 0;
+font-size: 1.5rem;
+}
+.close-summary-modal {
+background: transparent;
+border: none;
+font-size: 2rem;
+cursor: pointer;
+line-height: 1;
+color: #6b7280;
+}
+.summary-content {
+flex-grow: 1;
+overflow-y: hidden;
+display: flex;
+flex-direction: column;
+}
+.summary-controls {
+display: flex;
+flex-wrap: wrap;
+gap: 10px;
+margin-bottom: 15px;
+}
+.summary-controls select,
+.summary-controls input {
+padding: 8px;
+border-radius: 8px;
+border: 1px solid #ccc;
+}
+.summary-table-container {
+flex-grow: 1;
+overflow-y: auto;
+}
+#summaryTable {
+width: 100%;
+border-collapse: collapse;
+}
+#summaryTable th, #summaryTable td {
+border: 1px solid #ddd;
+padding: 10px;
+text-align: left;
+font-size: 0.9rem;
+white-space: nowrap; /* Evita que el texto se envuelva */
+}
+#summaryTable th {
+background-color: #f4f4f4;
+}
+.summary-delete-section {
+margin-top: 20px;
+padding-top: 15px;
+border-top: 1px solid #e0e0e0;
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+.summary-delete-section input {
+width: auto;
+}
+.summary-delete-controls {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+/* Estilos para el pie de página - MODIFICADO PARA MEJOR VISIBILIDAD */
+.footer {
+background-color: var(--footer-bg);
+color: var(--footer-text-color);
+padding: 40px var(--spacing);
+font-size: 0.9rem;
+line-height: 1.6;
+margin-top: auto; /* Asegura que el footer se mantenga al final */
+width: 100%;
+}
+
+.footer-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+gap: var(--spacing);
+}
+
+.footer-column h3 {
+font-size: 1.1rem;
+font-weight: 700;
+color: var(--footer-link-color);
+margin-bottom: 15px;
+}
+
+.footer-column ul {
+list-style: none;
+padding: 0;
+margin: 0;
+}
+
+.footer-column ul li {
+margin-bottom: 8px;
+}
+
+.footer-column ul li a {
+color: var(--footer-text-color);
+text-decoration: none;
+transition: color 0.2s ease;
+}
+
+.footer-column ul li a:hover {
+color: var(--footer-link-color);
+}
+
+.footer-bottom {
+text-align: center;
+margin-top: 40px;
+padding-top: 20px;
+border-top: 1px solid var(--footer-divider-color);
+}
+
+.footer-bottom p {
+margin: 0;
+}
+
+/* Media Queries */
+@media (max-width: 480px) {
+.chat-panel {
+width: 90%;
+bottom: 80px;
+}
+.search-bar input {
+width: 80%;
+}
+.report-controls, .summary-controls {
+flex-direction: column;
+align-items: stretch;
+}
+}
+@media (max-width: 768px) {
+/* AJUSTE CLAVE AQUÍ: para la barra superior */
+.header {
+flex-direction: column; /* Apila los elementos verticalmente */
+align-items: flex-start; /* Alinea los elementos a la izquierda */
+padding: 1.5rem;
+gap: 1rem;
+}
+.header-left {
+width: 100%;
+justify-content: flex-start;
+}
+.header-right {
+width: 100%;
+justify-content: flex-end; /* Alinea los botones a la derecha */
+gap: 0.5rem;
+margin-top: 10px; /* Espacio entre los grupos de elementos */
+}
+/* Ocultar el texto de los botones para ahorrar espacio */
+.header-right .button span {
+display: none;
+}
+.header-right .button .material-icons {
+margin-right: 0;
+}
+/* Reducir el tamaño de la foto de perfil */
+.profile-pic {
+width: 40px;
+height: 40px;
+}
+.user-info span:first-child {
+font-size: 1em;
+}
+.user-info span:last-child {
+font-size: 0.8em;
+}
+/* Ajustar la barra de búsqueda */
+.search-bar {
+padding: 15px 0;
+}
+.search-bar input {
+width: 90%;
+}
+/* Ajustar el grid a una sola columna para dispositivos móviles */
+.grid {
+grid-template-columns: 1fr;
+}
+.footer-grid {
+grid-template-columns: 1fr;
+}
+}
+/* Ajustes adicionales para pantallas muy pequeñas */
+@media (max-width: 480px) {
+body {
+padding: 0;
+}
+.header {
+border-radius: 0;
+}
+.dashboard-container {
+padding: 0 15px;
+}
+.user-info {
+font-size: 0.9em;
+}
+.chat-avatar {
+bottom: 15px;
+right: 15px;
+width: 50px;
+height: 50px;
+}
+.chat-panel {
+width: 90%;
+right: 5%;
+}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+<div class="header-left">
+<img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp-ed30a86b8c4ca887773594c2.wixmp.com/i/f3bba995-3f5f-4ec0-b186-00f176228ad2/d3d4kwp-1bcd77d7-c6cc-40dc-997a-48b7d00d6134.png/v1/fill/w_713,h_961,q_75,strp/udep_logo_by_migueltrega-d3d4kwp.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwic3ViIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl0sIm9iaiI-WyJpL2YzYmJhOTk1LTNmNWYtNGVjMC1iMTg2LTAwZjE3NjIyOGFkMi9kM2Q0a3dwLTFiY2Q3N2Q3LWM2Y2MtNDBkYy05OTdhLTQ4YjdkMDBkNjEzNC5wbmciLCJ3aWR0aCI6Ijw9NzEzIiwiaGVpZ2h0IjoiPD05NjEifV1dfQ.RFvJSpCJAF95pmGJAkkfDVn7BOipsSnhG4F2yAcm-Ro" alt="Foto de Perfil" class="profile-pic" id="profile-pic">
+<div class="user-info">
+<span id="user-display-name"></span>
+<span><span id="user-role"></span></span>
+</div>
+</div>
+<div class="header-right">
+
+<button class="button admin-button hidden" id="admin-button">
+<i class="material-icons">settings</i>
+Admin
+</button>
+<a href="index.html" class="button logout-button">
+<i class="material-icons">exit_to_app</i>
+Salir
+</a>
+</div>
+</header>
+
+<div class="dashboard-container">
+<div class="search-bar">
+<input id="searchInput" type="search" placeholder="Buscar módulo...">
+</div>
+<div class="content">
+<div class="grid" id="modulesGrid"></div>
+</div>
+</div>
+
+<div class="chat-avatar" id="chatAvatar" title="ChatBot">
+<img src="https://cdn-icons-png.flaticon.com/512/4712/4712181.png" alt="Robot"/>
+</div>
+<div class="chat-panel" id="chatPanel">
+<div class="chat-header">
+<div class="title">ChatBot Académico</div>
+<button id="closeChat">✕</button>
+</div>
+<div class="chat-body" id="chatBody"></div>
+<div class="chat-footer">
+<input type="text" id="chatInput" placeholder="Escribe tu pregunta..."/>
+<button id="chatSend">Enviar</button>
+</div>
+</div>
+<div class="toast" id="toast">Mensaje</div>
+
+<div class="admin-modal-overlay" id="adminModalOverlay">
+<div class="admin-modal-content">
+<div class="admin-modal-header">
+<h3>Panel de Administración</h3>
+<button class="close-admin-modal" id="closeAdminModal">&times;</button>
+</div>
+<div class="admin-modal-body">
+<div class="admin-panel-tabs">
+<button id="tabReportes" class="admin-tab-btn active">Reportes</button>
+<button id="tabEliminar" class="admin-tab-btn">Eliminar Historial</button>
+</div>
+<div id="reportesContent" class="admin-tab-content">
+<div class="report-section">
+<h4>Filtro de Registros</h4>
+<div class="report-controls">
+<div style="flex-grow:1;">
+<label for="reportYear">Año:</label>
+<select id="reportYear"></select>
+</div>
+<div style="flex-grow:1;">
+<label for="reportMonth">Mes:</label>
+<select id="reportMonth">
+<option value="">Todos</option>
+<option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option>
+<option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option>
+<option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option>
+<option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+</select>
+</div>
+<button id="loadDataBtn">Cargar Datos</button>
+</div>
+<div class="report-controls">
+<button id="summaryUserBtn">Resumen por Usuario</button>
+<button id="summaryModuleBtn">Resumen por Módulo</button>
+</div>
+</div>
+<div class="table-scroll-container">
+<div id="reportTableContainer"></div>
+</div>
+</div>
+<div id="eliminarContent" class="admin-tab-content" style="display:none;">
+<div class="delete-section">
+<h4>Eliminar por Usuario</h4>
+<div class="user-delete-list" id="userDeleteList"></div>
+</div>
+<div class="delete-all-section">
+<h4>Eliminar Todo el Historial</h4>
+<p>Para confirmar, escribe "ELIMINAR" en el cuadro de abajo.</p>
+<input type="text" id="confirmDeleteAllInput" placeholder="Escribe ELIMINAR">
+<button id="deleteAllBtn" class="delete-btn">Eliminar Todo</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="summary-modal-overlay" id="summaryModalOverlay">
+<div class="summary-modal-content">
+<div class="summary-modal-header">
+<h3 id="summaryTitle"></h3>
+<button class="close-summary-modal" id="closeSummaryModal">&times;</button>
+</div>
+<div class="summary-content">
+<div class="summary-controls">
+<div>
+<label for="summaryYear">Año:</label>
+<select id="summaryYear"></select>
+</div>
+<div>
+<label for="summaryMonth">Mes:</label>
+<select id="summaryMonth">
+<option value="">Todos</option>
+<option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option>
+<option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option>
+<option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option>
+<option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+</select>
+</div>
+<button id="summaryLoadBtn" style="background: var(--primary); color: #fff; padding: 10px 15px; border-radius: 8px; border: none; cursor: pointer;">Cargar</button>
+<button id="summaryExportBtn" class="export-btn" style="display:none;"></button>
+</div>
+<div class="summary-table-container">
+<div id="summaryTableContainer"></div>
+</div>
+<div class="summary-delete-section">
+<h4>Eliminar Historial</h4>
+<div class="summary-delete-controls">
+<input type="text" id="summaryConfirmDeleteInput" placeholder="Escribe ELIMINAR">
+<button id="summaryDeleteBtn" class="delete-btn">Eliminar</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<footer class="footer">
+<div class="footer-grid">
+<div class="footer-column">
+<h3>Nuestras Secciones</h3>
+<ul>
+<li><a href="actividades de fin de semana.html">Actividades de fin de semana</a></li>
+<li><a href="proyectos de startup.html">Proyectos de Startup</a></li>
+<li><a href="bolsas de prácticas.html">Bolsas de prácticas</a></li>
+<li><a href="chatbot académico.html">Chatbot Académico</a></li>
+<li><a href="solicitudes de mentorías.html">Solicitudes de Mentorías</a></li>
+<li><a href="bibliotecas académicas.html">Bibliotecas Académicas</a></li>
+<li><a href="nuestros aliados.html">Nuestros aliados</a></li>
+<li><a href="oportunidades.html">Oportunidades</a></li>
+</ul>
+</div>
+<div class="footer-column">
+<h3>Enlaces UDEP</h3>
+<ul>
+<li><a href="https://siga.udep.edu.pe/login.htm" target="_blank">SIGA</a></li>
+<li><a href="https://udep.instructure.com/" target="_blank">Canvas</a></li>
+<li><a href="https://www.udep.edu.pe/" target="_blank">Página web UDEP</a></li>
+<li><a href="https://www.udep.edu.pe/biblioteca/" target="_blank">Biblioteca UDEP</a></li>
+<li><a href="https://www.udep.edu.pe/ingenieria/" target="_blank">Ingeniería UDEP</a></li>
+</ul>
+</div>
+<div class="footer-column">
+<h3>Redes Sociales</h3>
+<ul>
+<li><a href="https://www.instagram.com/elsentimientoguinda/" target="_blank">El Sentimiento Guinda</a></li>
+<li><a href="https://www.instagram.com/univasudep_lima/" target="_blank">UNIVAS UDEP Lima</a></li>
+</ul>
+</div>
+<div class="footer-column">
+<h3>Contacto</h3>
+<ul>
+<li><a href="mailto:alvaro.quiroz@alum.udep.edu.pe">alvaro.quiroz@alum.udep.edu.pe</a></li>
+</ul>
+</div>
+</div>
+<div class="footer-bottom">
+<p>&copy; 2024 redUni2. Todos los derechos reservados.</p>
+</div>
+</footer>
+
+<script>
+// === Datos de usuario desde login ===
+let currentUser = {
+email: localStorage.getItem('currentUserEmail') || 'alumno1@alum.udep.edu.pe',
+name: localStorage.getItem('currentUserName') || null, // AÑADIDO: Para el nombre completo
+role: localStorage.getItem('userRole') || 'alumno' // 'alumno', 'asesor', 'admin'
+};
+
+// --- Array de módulos actualizado con los nuevos enlaces ---
+const modules = [
+{
+slug: 'bienestar-emocional',
+title: 'Bienestar Emocional',
+desc: 'Herramientas y soporte para tu salud mental.',
+image: 'https://picsum.photos/600/400?seed=1',
+link: 'alumno.html'
+},
+{
+slug: 'bolsas-de-practicas',
+title: 'Bolsas de Prácticas',
+desc: 'Encuentra tu próxima oportunidad profesional.',
+image: 'https://picsum.photos/600/400?seed=1',
+link: 'bolsas-de-practicas.html'
+},
+{
+slug: 'chatbot-academico',
+title: 'Chatbot Académico',
+desc: 'Resuelve tus dudas académicas al instante.',
+image: 'https://picsum.photos/600/400?seed=1',
+link: 'chatbot-academico.html'
+},
+{
+slug: 'proyectos-de-startup',
+title: 'Proyectos de Startup',
+desc: 'Ideas y colaboración para emprendedores.',
+image: 'https://picsum.photos/600/400?seed=1',
+link: 'proyectos-de-startup.html'
+},
+{
+slug: 'oportunidades',
+title: 'Oportunidades',
+desc: 'Descubre becas, concursos y eventos.',
+image: 'https://picsum.photos/600/400?seed=1',
+link: 'oportunidades.html'
+},
+{
+slug: 'actividades-de-fin-de-semana',
+title: 'Actividades de Fin de Semana',
+desc: 'Planes y eventos para relajarse y socializar.',
+image: 'https://picsum.photos/600/400?seed=1',
+link: 'actividades-de-fin-de-semana.html'
+},
+{
+slug: 'nuestros-aliados',
+title: 'Nuestros Aliados',
+desc: 'Conoce a nuestras empresas и partners.',
+image: 'https://picsum.photos/600/400?seed=1',
+link: 'nuestros-aliados.html'
+},
+{
+slug: 'solicitudes-de-mentorias',
+title: 'Solicitudes de Mentorías',
+desc: 'Conéctate con expertos de tu área.',
+image: 'https://picsum.photos/600/400?seed=1',
+link: 'solicitudes-de-mentorias.html'
+},
+{
+slug: 'bibliotecas-academicas',
+title: 'Bibliotecas Académicas',
+desc: 'Acceso a recursos e investigaciones.',
+image: 'https://picsum.photos/600/400?seed=1',
+link: 'bibliotecas-academicas.html'
+}
+];
+
+// LÓGICA DE REDIRECCIÓN AÑADIDA
+if (currentUser.role === 'asesor') {
+const bienestarModule = modules.find(module => module.slug === 'bienestar-emocional');
+if (bienestarModule) {
+bienestarModule.link = 'asesor.html';
+}
+}
+
+// === Inicialización ===
+document.addEventListener('DOMContentLoaded', () => {
+// 1. Mostrar información del usuario
+const userDisplayName = document.getElementById('user-display-name');
+const userRole = document.getElementById('user-role');
+const adminButton = document.getElementById('admin-button');
+
+// Si no hay nombre, usar el email
+userDisplayName.textContent = currentUser.name || currentUser.email;
+userRole.textContent = currentUser.role === 'admin' ? 'Administrador' : 
+currentUser.role === 'asesor' ? 'Asesor' : 'Alumno';
+
+// Mostrar botón de admin solo si es administrador
+if (currentUser.role === 'admin') {
+adminButton.classList.remove('hidden');
+}
+
+// 2. Cargar módulos
+renderModules(modules);
+
+// 3. Configurar búsqueda
+const searchInput = document.getElementById('searchInput');
+searchInput.addEventListener('input', (e) => {
+const searchTerm = e.target.value.toLowerCase();
+const filteredModules = modules.filter(module => 
+module.title.toLowerCase().includes(searchTerm) || 
+module.desc.toLowerCase().includes(searchTerm)
+);
+renderModules(filteredModules);
+});
+
+// 4. Configurar chatbot
+const chatAvatar = document.getElementById('chatAvatar');
+const chatPanel = document.getElementById('chatPanel');
+const closeChat = document.getElementById('closeChat');
+const chatSend = document.getElementById('chatSend');
+const chatInput = document.getElementById('chatInput');
+
+chatAvatar.addEventListener('click', () => {
+chatPanel.style.display = 'flex';
+});
+
+closeChat.addEventListener('click', () => {
+chatPanel.style.display = 'none';
+});
+
+chatSend.addEventListener('click', sendChatMessage);
+chatInput.addEventListener('keypress', (e) => {
+if (e.key === 'Enter') sendChatMessage();
+});
+
+// 5. Configurar panel de administración
+if (currentUser.role === 'admin') {
+setupAdminPanel();
+}
+});
+
+// === Funciones ===
+function renderModules(modulesToRender) {
+const grid = document.getElementById('modulesGrid');
+grid.innerHTML = '';
+
+modulesToRender.forEach(module => {
+const card = document.createElement('div');
+card.className = 'card';
+card.innerHTML = `
+<img src="${module.image}" alt="${module.title}" class="card-image">
+<div class="card-content">
+<h4>${module.title}</h4>
+<p>${module.desc}</p>
+</div>
+<div class="card-btn-container">
+<a href="${module.link}" class="card-btn">Ingresar</a>
+</div>
+`;
+grid.appendChild(card);
+});
+}
+
+function sendChatMessage() {
+const chatInput = document.getElementById('chatInput');
+const chatBody = document.getElementById('chatBody');
+const message = chatInput.value.trim();
+
+if (!message) return;
+
+// Agregar mensaje del usuario
+const userMsg = document.createElement('div');
+userMsg.className = 'msg user';
+userMsg.textContent = message;
+chatBody.appendChild(userMsg);
+
+// Limpiar input
+chatInput.value = '';
+
+// Scroll al final
+chatBody.scrollTop = chatBody.scrollHeight;
+
+// Simular respuesta del bot después de un breve retraso
+setTimeout(() => {
+const botMsg = document.createElement('div');
+botMsg.className = 'msg bot';
+botMsg.textContent = 'Gracias por tu mensaje. Un asesor te responderá pronto.';
+chatBody.appendChild(botMsg);
+chatBody.scrollTop = chatBody.scrollHeight;
+}, 1000);
+}
+
+function showToast(message) {
+const toast = document.getElementById('toast');
+toast.textContent = message;
+toast.classList.add('show');
+setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// === Funciones para el panel de administración ===
+function setupAdminPanel() {
+const adminButton = document.getElementById('admin-button');
+const adminModalOverlay = document.getElementById('adminModalOverlay');
+const closeAdminModal = document.getElementById('closeAdminModal');
+const tabReportes = document.getElementById('tabReportes');
+const tabEliminar = document.getElementById('tabEliminar');
+const reportesContent = document.getElementById('reportesContent');
+const eliminarContent = document.getElementById('eliminarContent');
+
+adminButton.addEventListener('click', () => {
+adminModalOverlay.style.display = 'flex';
+});
+
+closeAdminModal.addEventListener('click', () => {
+adminModalOverlay.style.display = 'none';
+});
+
+tabReportes.addEventListener('click', () => {
+tabReportes.classList.add('active');
+tabEliminar.classList.remove('active');
+reportesContent.style.display = 'block';
+eliminarContent.style.display = 'none';
+});
+
+tabEliminar.addEventListener('click', () => {
+tabEliminar.classList.add('active');
+tabReportes.classList.remove('active');
+reportesContent.style.display = 'none';
+eliminarContent.style.display = 'block';
+});
+
+// Configurar años para los select
+const currentYear = new Date().getFullYear();
+const reportYearSelect = document.getElementById('reportYear');
+const summaryYearSelect = document.getElementById('summaryYear');
+
+for (let year = currentYear; year >= 2020; year--) {
+const option1 = document.createElement('option');
+option1.value = year;
+option1.textContent = year;
+reportYearSelect.appendChild(option1);
+
+const option2 = document.createElement('option');
+option2.value = year;
+option2.textContent = year;
+summaryYearSelect.appendChild(option2);
+}
+
+// Configurar botones de resumen
+document.getElementById('summaryUserBtn').addEventListener('click', () => {
+showSummaryModal('Resumen por Usuario');
+});
+
+document.getElementById('summaryModuleBtn').addEventListener('click', () => {
+showSummaryModal('Resumen por Módulo');
+});
+}
+
+function showSummaryModal(title) {
+const summaryModalOverlay = document.getElementById('summaryModalOverlay');
+const summaryTitle = document.getElementById('summaryTitle');
+const summaryExportBtn = document.getElementById('summaryExportBtn');
+
+summaryTitle.textContent = title;
+summaryModalOverlay.style.display = 'flex';
+
+// Configurar botón de exportación
+summaryExportBtn.style.display = 'inline-block';
+summaryExportBtn.textContent = `Exportar ${title}`;
+}
+
+// Cerrar modal de resumen
+document.getElementById('closeSummaryModal').addEventListener('click', () => {
+document.getElementById('summaryModalOverlay').style.display = 'none';
+});
+</script>
+</body>
+</html>
